@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="KiwiCommerce\Testimonials\Api\Data\TestimonialInterface" 
+                type="KiwiCommerce\Testimonials\Model\Testimonial"/>
+    <preference for="KiwiCommerce\Testimonials\Api\TestimonialRepositoryInterface" 
+                type="KiwiCommerce\Testimonials\Model\TestimonialRepository"/>
+    <preference for="KiwiCommerce\Testimonials\Api\Data\TestimonialSearchResultsInterface" 
+                type="Magento\Framework\Api\SearchResults"/>
+
+   <!-- CLI Commands -->
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="testimonials_import" xsi:type="object">KiwiCommerce\Testimonials\Console\Command\ImportTestimonial</item>
+            </argument>
+        </arguments>
+    </type>
+    
+     <!-- Grid collection implementing SearchResultInterface -->
+    <virtualType name="KiwiCommerce\Testimonials\Model\ResourceModel\Testimonial\Grid\Collection"
+                 type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <!-- replace with your actual table name -->
+            <argument name="mainTable" xsi:type="string">kiwicommerce_testimonials</argument>
+            <argument name="resourceModel" xsi:type="string">KiwiCommerce\Testimonials\Model\ResourceModel\Testimonial</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Map the UI data source name to the virtual collection -->
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="kiwicommerce_testimonials_listing_data_source" xsi:type="string">KiwiCommerce\Testimonials\Model\ResourceModel\Testimonial\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

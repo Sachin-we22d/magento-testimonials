@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KiwiCommerce_Testimonials::testimonials" 
+             title="KiwiCommerce" 
+             module="KiwiCommerce_Testimonials" 
+             sortOrder="10"
+             resource="KiwiCommerce_Testimonials::testimonials"/>
+        <add id="KiwiCommerce_Testimonials::testimonial_manage" 
+             title="Testimonials" 
+             module="KiwiCommerce_Testimonials" 
+             sortOrder="10" 
+             action="kiwicommerce_testimonials/testimonial/index" 
+             resource="KiwiCommerce_Testimonials::testimonial_manage" 
+             parent="KiwiCommerce_Testimonials::testimonials"/>
+    </menu>
+</config>

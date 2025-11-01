@@ -1,0 +1,255 @@
+<?php
+/**
+ * Template file for displaying testimonials list
+ *
+ * @var \KiwiCommerce\Testimonials\Block\Testimonial\ListTestimonial $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$testimonials = $block->getTestimonials();
+$testimonialCount = $testimonials->getSize();
+?>
+
+<?php if ($testimonialCount > 0): ?>
+<section class="testimonials-section">
+    <div class="testimonials-container">
+        <div class="testimonials-header">
+            <h2 class="testimonials-title">
+                <?= $block->escapeHtml(__('What Our Customers Say')) ?>
+            </h2>
+            <p class="testimonials-subtitle">
+                <?= $block->escapeHtml(__('Trusted by thousands of satisfied customers worldwide')) ?>
+            </p>
+        </div>
+
+        <div class="testimonials-slider-wrapper">
+            <div class="testimonials-slider" id="testimonialsSlider">
+                <?php $index = 0; ?>
+                <?php foreach ($testimonials as $testimonial): ?>
+                    <div class="testimonial-slide <?= $index === 0 ? 'active' : '' ?>" data-slide="<?= $index ?>">
+                        <div class="testimonial-card">
+                            <div class="quote-icon">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                                    <path d="M14.017 18L14.017 10.609C14.017 4.905 17.748 1.039 23 0L23.995 2.151C21.563 3.068 20 5.789 20 8H24V18H14.017ZM0 18V10.609C0 4.905 3.748 1.038 9 0L9.996 2.151C7.563 3.068 6 5.789 6 8H9.983L9.983 18L0 18Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            
+                            <div class="testimonial-content">
+                                <p class="testimonial-message">
+                                    <?= sprintf('"%s"', $escaper->escapeHtml($testimonial->getMessage())) ?>
+                                </p>
+                            </div>
+
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <?php if ($testimonial->getProfilePic()): ?>
+                                        <img 
+                                            src="<?= $escaper->escapeUrl($block->getTestimonialImageUrl($testimonial->getProfilePic())) ?>"
+                                            alt="<?= $escaper->escapeHtmlAttr($testimonial->getName()) ?>"
+                                            onerror="this.src='<?= $escaper->escapeUrl($block->getDefaultAvatarUrl()) ?>'"
+                                        />
+                                    <?php else: ?>
+                                        <div class="avatar-placeholder">
+                                            <?= $escaper->escapeHtml(strtoupper(substr($testimonial->getName(), 0, 1))) ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="author-info">
+                                    <h4 class="author-name"><?= $escaper->escapeHtml($testimonial->getName()) ?></h4>
+                                    <?php if ($testimonial->getPost()): ?>
+                                        <p class="author-position"><?= $escaper->escapeHtml($testimonial->getPost()) ?></p>
+                                    <?php endif; ?>
+                                    <p class="author-company"><?= $escaper->escapeHtml($testimonial->getCompanyName()) ?></p>
+                                </div>
+                            </div>
+
+                            <div class="star-rating">
+                                    <span class="star filled">★</span>
+                                <span class="star filled">★</span>
+                <span class="star filled">★</span>
+                <span class="star filled">★</span>
+                <span class="star filled">★</span>
+                <span class="star filled">★</span>
+                            </div>
+                        </div>
+                    </div>
+                    <?php $index++; ?>
+                <?php endforeach; ?>
+            </div>
+
+            <?php if ($testimonialCount > 1): ?>
+                <!-- Navigation Arrows -->
+                <button class="slider-nav prev" aria-label="<?= $escaper->escapeHtmlAttr(__('Previous testimonial')) ?>">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="slider-nav next" aria-label="<?= $escaper->escapeHtmlAttr(__('Next testimonial')) ?>">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+
+                <!-- Dots Navigation -->
+                <div class="slider-dots">
+                    <?php for ($i = 0; $i < $testimonialCount; $i++): ?>
+                        <button 
+                            class="dot <?= $i === 0 ? 'active' : '' ?>"
+                            data-slide="<?= $i ?>"
+                            aria-label="<?= $escaper->escapeHtmlAttr(__('Go to testimonial %1', $i + 1)) ?>"
+                        >
+                        </button>
+                    <?php endfor; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- Trust Badges (Optional) -->
+        <div class="trust-indicators">
+            <div class="trust-item">
+                <span class="trust-number"><?= $testimonialCount ?>+</span>
+                <span class="trust-label"><?= $escaper->escapeHtml(__('Happy Customers')) ?></span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-number">5.0</span>
+                <span class="trust-label"><?= $escaper->escapeHtml(__('Average Rating')) ?></span>
+            </div>
+            <div class="trust-item">
+                <span class="trust-number">100%</span>
+                <span class="trust-label"><?= $escaper->escapeHtml(__('Satisfaction')) ?></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+require(['jquery'], function($) {
+    'use strict';
+
+    const TestimonialSlider = {
+        currentSlide: 0,
+        totalSlides: <?= (int)$testimonialCount ?>,
+        autoPlayInterval: null,
+        autoPlayDelay: 5000,
+
+        init: function() {
+            this.bindEvents();
+            this.startAutoPlay();
+        },
+
+        bindEvents: function() {
+            const self = this;
+
+            // Next button
+            $('.slider-nav.next').on('click', function() {
+                self.nextSlide();
+            });
+
+            // Previous button
+            $('.slider-nav.prev').on('click', function() {
+                self.prevSlide();
+            });
+
+            // Dots navigation
+            $('.slider-dots .dot').on('click', function() {
+                const slideIndex = $(this).data('slide');
+                self.goToSlide(slideIndex);
+            });
+
+            // Pause on hover
+            $('.testimonials-slider-wrapper').on('mouseenter', function() {
+                self.stopAutoPlay();
+            }).on('mouseleave', function() {
+                self.startAutoPlay();
+            });
+
+            // Touch/Swipe support
+            this.addSwipeSupport();
+
+            // Keyboard navigation
+            $(document).on('keydown', function(e) {
+                if ($('.testimonials-slider-wrapper:hover').length) {
+                            if (e.keyCode === 37) { 
+                                self.prevSlide(); // Left arrow
+                            }
+                            if (e.keyCode === 39) {
+                                self.nextSlide(); // Right arrow
+                            }
+                }
+            });
+        },
+
+        nextSlide: function() {
+            this.currentSlide = (this.currentSlide + 1) % this.totalSlides;
+            this.updateSlider();
+        },
+
+        prevSlide: function() {
+            this.currentSlide = (this.currentSlide - 1 + this.totalSlides) % this.totalSlides;
+            this.updateSlider();
+        },
+
+        goToSlide: function(index) {
+            this.currentSlide = index;
+            this.updateSlider();
+        },
+
+        updateSlider: function() {
+            // Update slides
+            $('.testimonial-slide').removeClass('active');
+            $('.testimonial-slide[data-slide="' + this.currentSlide + '"]').addClass('active');
+
+            // Update dots
+            $('.slider-dots .dot').removeClass('active');
+            $('.slider-dots .dot[data-slide="' + this.currentSlide + '"]').addClass('active');
+
+            // Reset autoplay
+            this.stopAutoPlay();
+            this.startAutoPlay();
+        },
+
+        startAutoPlay: function() {
+            const self = this;
+            if (this.totalSlides > 1) {
+                this.autoPlayInterval = setInterval(function() {
+                    self.nextSlide();
+                }, this.autoPlayDelay);
+            }
+        },
+
+        stopAutoPlay: function() {
+            if (this.autoPlayInterval) {
+                clearInterval(this.autoPlayInterval);
+                this.autoPlayInterval = null;
+            }
+        },
+
+        addSwipeSupport: function() {
+            const self = this;
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            $('.testimonials-slider').on('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+
+            $('.testimonials-slider').on('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                self.handleSwipe();
+            });
+
+            this.handleSwipe = function() {
+                if (touchEndX < touchStartX - 50) { this.nextSlide(); }
+                if (touchEndX > touchStartX + 50) { this.prevSlide(); }
+            };
+        }
+    };
+
+    // Initialize slider
+    $(document).ready(function() {
+        if ($('.testimonials-slider').length) {
+            TestimonialSlider.init();
+        }
+    });
+});
+</script>
+<?php endif; ?>

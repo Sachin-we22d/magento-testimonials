@@ -1,0 +1,41 @@
+{
+    "name": "kiwicommerce/module-testimonials",
+    "description": "Magento 2 module for managing customer testimonials with admin panel, frontend slider, import CLI, REST API, and full test suite.",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "require": {
+        "php": "^7.4 || ^8.1",
+        "magento/framework": "^103.0 || ^104.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "KiwiCommerce\\Testimonials\\": ""
+        }
+    },
+    "authors": [
+        {
+            "name": "Sachin Kumar",
+            "email": "email@example.com"
+        }
+    ],
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "keywords": [
+        "magento2",
+        "magento",
+        "testimonials",
+        "cli",
+        "api",
+        "frontend",
+        "admin",
+        "slider"
+    ],
+    "support": {
+        "email": "email@example.com"
+    }
+}
